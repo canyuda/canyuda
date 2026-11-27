@@ -37,7 +37,7 @@
   <img src="https://github-readme-streak-stats.herokuapp.com/?user=canyuda&theme=transparent&ring=00bfff&fire=00bfff&currStreakLabel=00bfff&locale=zh_Hans" alt="GitHub Streak" height="200px"/>
   <br>
   <a href="https://juejin.cn/aiusage/?from=embed" target="_blank" rel="noopener noreferrer">
-    <img src="https://api.juejin.cn/aiusage_api/embed/v1/cards/emb_ZEyagw4XycNCB6J5saNsfj0zJ51WNO94B_RJ2sTcmE4.svg" alt="Juejin AI Usage" width="420" height="200" />
+    <img src="https://api.juejin.cn/aiusage_api/embed/v1/cards/emb_BM7tHf01qOA0S0YWPIQ2zV1gJx_9_BaAo5jx5UWPjhw.svg" alt="Juejin AI Usage" width="420" height="200" />
   </a>
 </div>
 
