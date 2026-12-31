@@ -1,0 +1,8 @@
+# 密钥与查看密码，绝不提交
+.env
+# 简历明文源文件，绝不提交（提交的是加密后的 resume.enc.json）
+resume.json
+# zcode-site 部署暂存目录，内含由 .env 生成的 secrets.json
+.zcode-site/
+# ZCode 工具的计划等会话文件
+.zcode/

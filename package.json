@@ -1,0 +1,10 @@
+{
+  "name": "resume",
+  "private": true,
+  "scripts": {
+    "encrypt": "node scripts/encrypt.mjs",
+    "stage": "node scripts/stage.mjs",
+    "dev": "node scripts/stage.mjs && node .zcode-site/stage/server.mjs",
+    "test": "node --test test/server.test.mjs test/themes.test.mjs"
+  }
+}
