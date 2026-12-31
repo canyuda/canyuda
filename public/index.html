@@ -151,6 +151,8 @@
       --btn-hi: #FA9305; --select: #4F8F3A;
       --star: rgba(245, 230, 200, 0.38);
       --season-dot: rgba(244, 247, 251, 0.55);
+      /* 场景图按游戏像素等比放大：--px 是一个游戏像素在屏幕上的大小，草地高 12 格，物件站在离底 6 格处 */
+      --px: 3px; --ground: calc(12 * var(--px)); --stand: calc(6 * var(--px));
     }
 
     /* ===== 布局与组件 ===== */
@@ -184,6 +186,9 @@
     .nav ol { list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; font-size: 13.5px; font-weight: 500; letter-spacing: 0.02em; }
     .nav ol a { color: var(--on-canvas); text-decoration: none; white-space: nowrap; }
     .nav ol a:hover { color: var(--on-canvas-muted); }
+    /* 点章节锚点时落点要在吸顶导航下面，否则章节标题被导航盖住；数值 = 导航底边 + 一点间隙 */
+    html { scroll-padding-top: 96px; }
+    [data-theme="compact"] { scroll-padding-top: 78px; }
 
     /* 主题切换：原生单选框负责语义和键盘，样式落在紧随其后的文字上 */
     .themes { display: flex; gap: 4px; border: 0; margin: 0; padding: 0; }
@@ -306,7 +311,9 @@
         repeating-linear-gradient(90deg, transparent 0 15px, rgba(255, 255, 255, 0.035) 15px 16px);
     }
     [data-theme="pixel"] :is(.nav, .hero, .gate, .section) { border: 0; border-radius: 0; box-shadow: var(--px-frame); }
+    /* 面板要盖住两侧的近景，所以都建立定位；解锁面板自己的背景来自通用规则 */
     [data-theme="pixel"] :is(.hero, .section) { background: var(--panel); position: relative; }
+    [data-theme="pixel"] .gate { position: relative; }
     /* 面板的木框向外伸 13px，相邻面板之间要留出两道框的宽度 */
     [data-theme="pixel"] .hero { margin-top: 28px; }
     [data-theme="pixel"] .section { margin-bottom: 6px; }
@@ -363,9 +370,9 @@
     [data-theme="pixel"] .hud-clock { display: flex; align-items: center; gap: 10px; margin-left: auto; font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
     [data-theme="pixel"] #hud-icon img { width: 24px; height: 16px; }
     [data-theme="pixel"] .hud-time { display: inline-flex; align-items: center; gap: 4px; }
-    /* 右下角能量条：随阅读进度减少；旁边的红心数已读章节 */
+    /* 右上角能量条：随阅读进度减少；旁边的红心数是当前章节。放在右上是因为右下要让给两侧的近景 */
     [data-theme="pixel"] #meter {
-      position: fixed; right: 24px; bottom: 24px; z-index: 40;
+      position: fixed; top: 104px; right: 24px; z-index: 40;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       padding: 8px; margin: 2px; background: var(--nav-bg);
       box-shadow: var(--px-frame-sm);
@@ -378,15 +385,18 @@
     /* 能量条 64px 宽，面板加外框后右侧留白不够时收起 */
     @media (max-width: 1039px) { [data-theme="pixel"] #meter { display: none; } }
 
-    /* 物品栏：章节链接变成带数字的格子，当前章节高亮，其余槽位空着 */
-    [data-theme="pixel"] .nav ol { display: flex; gap: 2px; padding: 4px; margin: 2px; background: var(--nav-bg); box-shadow: var(--px-frame-sm); }
+    /* 物品栏：章节链接变成带数字的格子，格子下面写上跳到哪个章节，当前章节高亮，其余槽位空着 */
+    [data-theme="pixel"] { scroll-padding-top: 139px; }
+    [data-theme="pixel"] .nav ol { display: flex; align-items: start; gap: 2px; padding: 3px 4px 42px; margin: 2px; background: var(--nav-bg); box-shadow: var(--px-frame-sm); }
     [data-theme="pixel"] .nav ol li { position: relative; display: grid; place-items: center; width: 36px; height: 36px; background: var(--skill-off); box-shadow: inset 0 0 0 2px var(--px-edge); }
     [data-theme="pixel"] .nav ol .slot-empty { display: grid; background: var(--slot-empty); }
     [data-theme="pixel"] .nav ol a { display: grid; place-items: center; width: 100%; height: 100%; }
-    [data-theme="pixel"] .nav ol .slot-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* 章节名：每行两个字、最多两行，更长的标题截断，完整标题在 title 提示里 */
+    [data-theme="pixel"] .nav ol .slot-name { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); width: 2.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 12px/1.5 var(--sans); text-align: center; white-space: normal; color: var(--on-canvas-muted); }
     [data-theme="pixel"] .nav ol .slot-num { display: block; position: absolute; top: 2px; left: 4px; font: 9px/1 var(--mono); color: var(--bar); }
     [data-theme="pixel"] .nav ol a[aria-current] { background: var(--accent); text-decoration: none; }
     [data-theme="pixel"] .nav ol a[aria-current] .slot-num { color: var(--ink); }
+    [data-theme="pixel"] .nav ol a[aria-current] .slot-name { color: var(--accent); }
     [data-theme="pixel"] .nav ol a:focus-visible { outline-offset: -3px; }
 
     /* 技能等级：十格经验条，像技能面板 */
@@ -394,25 +404,51 @@
     [data-theme="pixel"] .skill-pip { width: 10px; height: 10px; background: var(--skill-off); box-shadow: inset 0 0 0 1px var(--px-edge); }
     [data-theme="pixel"] .skill-pip.is-on { background: var(--skill-on); }
 
+    /* 两侧近景：草地固定在视口底部，树、建筑、小物件从面板向外排，放得下才出现。
+       断点按 --wrap 880px、滚动条 15px、离屏幕边缘至少 16px 算；改 --wrap 要一起改 */
+    [data-theme="pixel"] #side, [data-theme="pixel"] #side img { display: none; }
+    [data-theme="pixel"] #side .side-tree { width: calc(24 * var(--px)); height: calc(46 * var(--px)); }
+    [data-theme="pixel"] .side-left .side-building { width: calc(48 * var(--px)); height: calc(128 * var(--px)); }
+    [data-theme="pixel"] .side-right .side-building { width: calc(48 * var(--px)); height: calc(97 * var(--px)); }
+    [data-theme="pixel"] .side-left .side-prop { width: calc(30 * var(--px)); height: calc(23 * var(--px)); }
+    [data-theme="pixel"] .side-right .side-prop { width: calc(16 * var(--px)); height: calc(16 * var(--px)); }
+    @media (min-width: 1056px) {
+      [data-theme="pixel"] #side { display: block; position: fixed; inset: 0; pointer-events: none; }
+      [data-theme="pixel"] #side::after { content: ""; position: absolute; inset: auto 0 0 0; height: var(--ground); background: linear-gradient(var(--grass) 0 calc(8 * var(--px)), var(--grass-dark) 0); }
+      [data-theme="pixel"] :is(.side-left, .side-right) { position: absolute; bottom: var(--stand); display: flex; align-items: flex-end; gap: calc(2 * var(--px)); }
+      [data-theme="pixel"] .side-left { right: calc(50% + var(--wrap) / 2 - 8px); flex-direction: row-reverse; }
+      [data-theme="pixel"] .side-right { left: calc(50% + var(--wrap) / 2 - 8px); }
+      [data-theme="pixel"] #side .side-tree { display: block; }
+    }
+    /* 窄屏只有树；再宽一点先放小物件，1356 起换成建筑；建筑外侧放得下小物件时再补上 */
+    @media (min-width: 1248px) and (max-width: 1355.98px) { [data-theme="pixel"] #side .side-prop { display: block; } }
+    @media (min-width: 1356px) { [data-theme="pixel"] #side .side-building { display: block; } }
+    @media (min-width: 1464px) { [data-theme="pixel"] #side .side-right .side-prop { display: block; } }
+    @media (min-width: 1548px) { [data-theme="pixel"] #side .side-left .side-prop { display: block; } }
+    /* 窗口太矮时建筑会顶到能量条 */
+    @media (max-height: 620px) { [data-theme="pixel"] #side { display: none; } }
+
     /* 页脚下的地平线：游戏里的农舍、木围栏和两种树，站在一条草地上 */
-    [data-theme="pixel"] #farm { display: block; position: relative; height: 176px; max-width: var(--wrap); margin: 40px auto 0; padding: 0 32px; }
-    [data-theme="pixel"] #farm::before { content: ""; position: absolute; inset: auto 0 0 0; height: 44px; background: linear-gradient(var(--grass) 0 28px, var(--grass-dark) 28px); }
-    [data-theme="pixel"] #farm .icon { position: absolute; bottom: 26px; }
-    [data-theme="pixel"] .farm-house { left: 32px; width: 144px; height: 144px; }
-    [data-theme="pixel"] .farm-fence { position: absolute; left: 240px; right: 300px; bottom: 26px; height: 16px; background: url("/assets/fence.png") repeat-x left bottom / 16px 16px; image-rendering: pixelated; }
-    [data-theme="pixel"] .farm-oak { right: 190px; width: 64px; height: 123px; }
-    [data-theme="pixel"] .farm-pine { right: 60px; width: 64px; height: 120px; }
+    [data-theme="pixel"] #farm { display: block; position: relative; height: calc(120 * var(--px)); max-width: var(--wrap); margin: 40px auto 0; padding: 0 32px; }
+    [data-theme="pixel"] #farm::before { content: ""; position: absolute; inset: auto 0 0 0; height: var(--ground); background: linear-gradient(var(--grass) 0 calc(8 * var(--px)), var(--grass-dark) 0); }
+    [data-theme="pixel"] #farm .icon { position: absolute; bottom: var(--stand); }
+    [data-theme="pixel"] .farm-house { left: 32px; width: calc(108 * var(--px)); height: calc(108 * var(--px)); }
+    [data-theme="pixel"] .farm-fence { position: absolute; left: calc(56px + 108 * var(--px)); width: calc(48 * var(--px)); bottom: var(--stand); height: calc(16 * var(--px)); background: url("/assets/fence.png") repeat-x left bottom / calc(16 * var(--px)) calc(16 * var(--px)); image-rendering: pixelated; }
+    [data-theme="pixel"] .farm-oak { right: 190px; width: calc(24 * var(--px)); height: calc(46 * var(--px)); }
+    [data-theme="pixel"] .farm-pine { right: 60px; width: calc(24 * var(--px)); height: calc(46 * var(--px)); }
     [data-theme="pixel"] ::selection { background: var(--select); color: var(--panel); }
     [data-theme="pixel"] { scrollbar-color: var(--line) var(--canvas); }
     [data-theme="pixel"] ::-webkit-scrollbar { width: 14px; background: var(--canvas); }
     [data-theme="pixel"] ::-webkit-scrollbar-thumb { background: var(--line); box-shadow: inset 0 0 0 2px var(--px-edge); }
     [data-theme="pixel"] .gate .btn:hover:not(:disabled) { background: var(--btn-hi); }
     @media (max-width: 880px) {
+      /* 手机上场景图缩小一档；导航只剩站名和主题按钮，跳转落点跟着上移 */
+      [data-theme="pixel"] { --px: 2px; scroll-padding-top: 90px; }
       /* 物品栏要固定到底部；.nav 的 backdrop-filter 会让 fixed 相对它定位，像素主题背景不透明，直接去掉 */
       [data-theme="pixel"] .nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
       [data-theme="pixel"] .nav ol { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40; margin: 0; }
       [data-theme="pixel"] .nav ol .slot-empty { display: none; }
-      [data-theme="pixel"] body { padding-bottom: 80px; }
+      [data-theme="pixel"] body { padding-bottom: 104px; }
       [data-theme="pixel"] #farm { padding: 0 20px; }
       [data-theme="pixel"] :is(.farm-fence, .farm-pine) { display: none; }
       [data-theme="pixel"] .farm-oak { right: 20px; }
@@ -475,8 +511,12 @@
     if (current) current.checked = true;
   </script>
 
-  <!-- 像素主题的装饰：能量条、地平线，图片都是游戏原图。读屏器跳过，内容不依赖它们 -->
+  <!-- 像素主题的装饰：能量条、两侧近景、地平线，图片都是游戏原图。读屏器跳过，内容不依赖它们 -->
   <div id="meter" class="px-decor" aria-hidden="true"><img class="icon" src="/assets/energy.png" alt="" width="16" height="16"><div class="meter-bar"><div class="meter-fill"></div></div><img class="icon" src="/assets/heart.png" alt="" width="24" height="24"><span class="meter-count"></span></div>
+  <div id="side" class="px-decor" aria-hidden="true">
+    <div class="side-left"><img class="icon side-tree" src="/assets/oak.png" alt=""><img class="icon side-building" src="/assets/silo.png" alt=""><img class="icon side-prop" src="/assets/cow.png" alt=""></div>
+    <div class="side-right"><img class="icon side-tree" src="/assets/pine.png" alt=""><img class="icon side-building" src="/assets/mill.png" alt=""><img class="icon side-prop" src="/assets/chicken.png" alt=""></div>
+  </div>
 
   <main class="wrap">
     <header class="hero" data-od-id="hero">
@@ -538,7 +578,7 @@
       try { localStorage.setItem("resume-theme", event.target.value); } catch {}
     });
 
-    // ===== 像素主题的装饰：标题栏时钟、右下能量条、物品栏高亮。容器都是 aria-hidden 的纯视觉 =====
+    // ===== 像素主题的装饰：标题栏时钟、右上能量条、物品栏高亮。容器都是 aria-hidden 的纯视觉 =====
     const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
     function tickClock() {
       const now = new Date();
@@ -551,7 +591,12 @@
       $("hud-weekday").textContent = WEEKDAYS[now.getDay()];
       $("hud-clock").textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
-    // 能量条随阅读进度下降；红心数是物品栏高亮到第几章；高亮顶部已越过导航栏的最后一章，滚到底时是最后一章
+    // 能量条随阅读进度下降；红心数是物品栏高亮到第几章；高亮顶部已越过判定线的最后一章，
+    // 滚到底时最后一章可能太短、顶部到不了判定线，改高亮最后一个看得见的章节
+    function setCurrent(sections, current) {
+      $("meter").querySelector(".meter-count").textContent = `${sections.indexOf(current) + 1}/${sections.length}`;
+      for (const a of document.querySelectorAll("#toc a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${current?.id}`);
+    }
     function updateMeter() {
       const sections = [...document.querySelectorAll("#content section")];
       const max = document.documentElement.scrollHeight - innerHeight;
@@ -559,12 +604,25 @@
       const meter = $("meter");
       meter.querySelector(".meter-fill").style.height = `${Math.round(left * 100)}%`;
       meter.dataset.level = left > 0.5 ? "high" : left > 0.2 ? "mid" : "low";
+      if (jumped) return;
       let current = null;
-      for (const section of sections) if (section.getBoundingClientRect().top <= 100) current = section;
-      if (max > 0 && scrollY >= max - 2) current = sections.at(-1) ?? null;
-      meter.querySelector(".meter-count").textContent = `${sections.indexOf(current) + 1}/${sections.length}`;
-      for (const a of document.querySelectorAll("#toc a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${current?.id}`);
+      // 判定线在导航底边往下 30px：点 tab 跳转后，章节顶部正好落在这条线附近
+      const line = document.querySelector(".nav").getBoundingClientRect().bottom + 30;
+      for (const section of sections) if (section.getBoundingClientRect().top <= line) current = section;
+      if (max > 0 && scrollY >= max - 2) current = sections.filter((section) => section.getBoundingClientRect().top < innerHeight).at(-1) ?? current;
+      setCurrent(sections, current);
     }
+    // 点 tab：直接高亮这一格。页面太短、章节顶部落不到判定线时，按位置算会算成别的章节；
+    // 这次跳转引起的那一次滚动不算数（jumped），之后用户自己滚动才重新按位置算
+    let jumped = false;
+    $("toc").addEventListener("click", (event) => {
+      const a = event.target.closest("a");
+      const section = a && document.querySelector(a.getAttribute("href"));
+      if (!section) return;
+      setCurrent([...document.querySelectorAll("#content section")], section);
+      jumped = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => { jumped = false; }));
+    });
     // 滚动和尺寸变化都合并到下一帧只算一次
     let meterQueued = false;
     function afterRender() {
@@ -591,6 +649,7 @@
       const slots = titles.map((title, i) => {
         const a = el("a", "slot");
         a.href = `#s-${i}`;
+        a.title = title;
         a.append(pxImg(iconFor(title), 32), el("span", "slot-name", title), el("span", "slot-num", String(i + 1)));
         const li = el("li", "slot");
         li.append(a);
